@@ -1,6 +1,7 @@
 package memory
 
 import (
+	"fmt"
 	"sync"
 
 	"storeapp/internal/domain"
@@ -15,6 +16,7 @@ func NewCartRepository(initial []*domain.Cart) *CartRepository {
 	store := make(map[string]*domain.Cart)
 	for _, c := range initial {
 		copied := *c
+		fmt.Println(copied)
 		if c.Items != nil {
 			copied.Items = make([]domain.CartItem, len(c.Items))
 			copy(copied.Items, c.Items)

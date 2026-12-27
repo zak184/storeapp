@@ -27,6 +27,13 @@ func main() {
 				{ProductID: "prd-2", Quantity: 2},
 			},
 		},
+		{
+			CustomerID: "cust-102",
+			Items: []domain.CartItem{
+				{ProductID: "prd-1", Quantity: 3},
+				{ProductID: "prd-2", Quantity: 4},
+			},
+		},
 	}
 
 	clk := clock.NewSystemClock()

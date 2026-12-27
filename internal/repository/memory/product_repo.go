@@ -32,6 +32,18 @@ func (r *ProductRepository) FindByID(id string) (*domain.Product, error) {
 	return &copied, nil
 }
 
+func (r *ProductRepository) SaveBatch(initial []*domain.Product) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	for _, p := range initial {
+		copied := *p
+		r.products[p.ID] = &copied
+	}
+
+	return nil
+}
+
 func (r *ProductRepository) Save(product *domain.Product) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()

@@ -3,6 +3,7 @@ package httpdelivery
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -36,6 +37,7 @@ func (h *OrderHandler) HandleCreateOrder(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	fmt.Println(req)
 	order, err := h.placeUC.CreateOrderFromCart(req.CustomerID)
 	if err != nil {
 		switch {

@@ -1,0 +1,6 @@
+misal kita ini membuat sebuah variabel 
+
+
+var A = 12 (00xx)
+
+var B = 0 (0101xx)
