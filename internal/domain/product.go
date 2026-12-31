@@ -1,10 +1,16 @@
 package domain
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 var (
 	ErrProductNotFound   = errors.New("produk tidak ditemukan")
+	ErrProductFound      = errors.New("produk ditemukan")
+	ErrProductF     = errors.New("produk telah ada sebelumnya")
 	ErrProduct           = errors.New("tambah produk tidak valid")
+	ErrProductAdd        = errors.New("produk sudah terdaftar")
 	ErrInvalidQty        = errors.New("jumlah produk harus lebih dari 0")
 	ErrInsufficientStock = errors.New("stok produk tidak mencukupi")
 )
@@ -17,23 +23,23 @@ type Product struct {
 	Stock int
 }
 
-func AddNewProduct(P []*Product) ([]*Product, error) {
-	if len(P) == 0 {
+func AddNewProduct(products []*Product) ([]*Product, error) {
+	if len(products) == 0 {
 		return nil, ErrProduct
 	}
 
-	for i := range P {
-	prod := P[i]
-	if prod == nil {
-		return nil, ErrProduct
+	for i, prod := range products {
+		if prod == nil {
+			fmt.Printf("index %d is nil\n", i)
+			return nil, ErrProduct
+		}
+		fmt.Printf("index %d: %+v\n", i, *prod)
+		if prod.ID == "" || prod.Price <= 0 || prod.Stock < 0 {
+			return nil, ErrProduct
+		}
 	}
-	if prod.ID == "" || prod.Price <= 0 || prod.Stock < 0 {
-		return nil, ErrProduct
-	}
-}
 
-	return P, nil
-
+	return products, nil
 }
 
 // func AddNewProduct(id, sku, nama string, price int64, stk int) (*Product, error) {
@@ -62,6 +68,13 @@ func AddNewProduct(P []*Product) ([]*Product, error) {
 // 	}, nil
 
 // }
+
+func (p *Product) CheckID(id string) error {
+	if p.ID == id {
+		return ErrProductAdd
+	}
+	return nil
+}
 
 // Aturan Entity: mengurangi stok saat checkout
 func (p *Product) ReserveStock(qty int) error {

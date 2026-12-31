@@ -1,32 +1,59 @@
 package usecase
 
 import (
+	"fmt"
 	"storeapp/internal/domain"
 	"storeapp/pkg/clock"
 )
 
 type AddOrderUseCase struct {
-	productRepo domain.ProductAdd
+	productAdd  domain.ProductAdd
+	productRepo domain.ProductRepository
 	clock       clock.Clock
 }
 
-func NewAddProduct(produk domain.ProductAdd, clk clock.Clock) *AddOrderUseCase {
+func NewAddProduct(produkAdd domain.ProductAdd, produkRepo domain.ProductRepository, clk clock.Clock) *AddOrderUseCase {
 	return &AddOrderUseCase{
-		productRepo: produk,
+		productAdd:  produkAdd,
+		productRepo: produkRepo,
 		clock:       clk,
 	}
 }
 
 func (uc *AddOrderUseCase) AddNewProduk(p []*domain.Product) error {
-	n, err := uc.productRepo.AddNewProduct(p)
+	errr := uc.checkIDProd(p)
+
+	if errr != nil {
+		return domain.ErrProductF
+	}
+
+	n, err := uc.productAdd.AddNewProduct(p)
 	if err != nil {
+		fmt.Println(err)
+
 		return domain.ErrProduct
 	}
 
-	status := uc.productRepo.SaveBatch(n)
+	status := uc.productAdd.SaveBatch(n)
 
 	if status != nil {
+		fmt.Println(status)
 		return domain.ErrProduct
+
+	}
+
+	return nil
+
+}
+
+func (uc *AddOrderUseCase) checkIDProd(p []*domain.Product) error {
+	// produk := make([]domain.Product, 0, len(p))
+
+	for _, d := range p {
+		data, _ := uc.productRepo.FindByID(d.ID)
+		if data != nil {
+			return domain.ErrProductF
+		}
 	}
 
 	return nil
